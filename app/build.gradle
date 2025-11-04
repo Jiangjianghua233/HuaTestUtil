@@ -1,0 +1,94 @@
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
+
+android {
+    namespace 'com.hua.test01'
+    compileSdk 35
+
+    defaultConfig {
+//        applicationId "com.hua.test01"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+//    // 关键2：明确源码目录，强制包含工具类所在包（解决JitPack漏识别问题）
+//    sourceSets {
+//        main {
+//            java {
+//                srcDir 'src/main/java' // 显式指定源码根目录（JitPack需要明确配置）
+//                includes = ['**/*.java'] // 包含所有Java类（也可精准配置：'com/hua/test01/util/**/*.java'）
+//            }
+//        }
+//    }
+
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+
+    implementation 'com.github.jitpack:android-example:1.0.1'
+}
+
+afterEvaluate {
+    // 官方建议使用上传方法
+    publishing {
+        publications {
+            // Creates a Maven publication called "release".
+            release(MavenPublication) {
+                from components.findByName('release') // 表示发布 release（jitpack 都不会使用到）
+                groupId = 'com.github.githubzouqi' //groupId 随便取 , 这个是依赖库的组 id
+                artifactId = 'toastfree'  //artifactId 随便取 , 依赖库的名称（jitpack 都不会使用到）
+                version = '1.0.5' // 当前版本依赖库版本号，这个jitpack不会使用到，只是我们开发者自己查看
+            }
+        }
+    }
+}
+
+
+//task sourceJar(type: Jar) {
+//    from android.sourceSets.main.java.srcDirs // 关联库的源码目录
+//    archiveClassifier = 'sources' // 源码包后缀（如 xxx-sources.jar）
+//}
+//
+//// 修复后的 publishing 配置
+//publishing {
+//    publications {
+//        release(MavenPublication) {
+//            // Maven 坐标（建议与包名一致，方便引用）
+//            groupId = 'com.gitee.li-jier'
+//            artifactId = 'my-util'
+//            version = '1.0.2-release'
+//
+//            // 关联 Android 库的 release 产物（AAR）
+//            from components.findByName('release')
+//
+//            // 引用外部定义的 sourceJar 任务（发布源码包）
+//            artifact sourceJar
+//        }
+//    }
+//
+//    // 发布到本地 Maven 仓库（~/.m2/repository），方便本地测试引用
+//    repositories {
+//        mavenLocal()
+//    }
+//}
